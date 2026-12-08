@@ -3,7 +3,7 @@
 **Do primeiro prompt a agentes em produção.** Curso gratuito e interativo, em português, para construir,
 avaliar, colocar em produção e operar aplicações com LLMs e agentes de IA, do zero.
 
-**Acesse o curso:** https://lucastcor.github.io/engenharia-de-agentes/
+**Acesse o curso:** https://lucastcor.github.io/engenharia-de-ia/
 
 São 19 módulos em cinco linhas, como um mapa de metrô, e mais quatro planejados (ajuste fino, dados, multimodal e segurança), que aparecem no mapa como estações cinzas:
 
