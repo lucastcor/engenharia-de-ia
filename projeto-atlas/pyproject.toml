@@ -1,7 +1,7 @@
 [project]
 name = "atlas-agente"
 version = "0.1.0"
-description = "Atlas: agente de pesquisa construído no curso Engenharia de Agentes de IA"
+description = "Atlas: agente de pesquisa construído no curso Engenharia de IA"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

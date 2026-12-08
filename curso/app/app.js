@@ -1,4 +1,4 @@
-// Engenharia de Agentes: navegação, progresso, busca, glossário e widgets interativos.
+// Engenharia de IA: navegação, progresso, busca, glossário e widgets interativos.
 {
   const C = window.CURSO;
   const app = document.getElementById('app');
@@ -8,7 +8,7 @@
   const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const fmt = (v, d = 0) => Number(v).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const usd = (v) => 'US$ ' + fmt(v, v === 0 ? 2 : v < 0.01 ? 5 : v < 1 ? 4 : 2);
-  const COR = { fundamentos: 'azul', padroes: 'verm', engenharia: 'amar', producao: 'verde', operacoes: 'laranja', laboratorio: 'roxo', apendice: 'cinza' };
+  const COR = { fundamentos: 'azul', padroes: 'verm', engenharia: 'amar', producao: 'verde', operacoes: 'laranja', embreve: 'cinza', laboratorio: 'roxo', apendice: 'cinza' };
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (!C) {
@@ -32,6 +32,7 @@
     const GLO = new Map(C.glossario.map((g) => [g.id, g]));
     const feitasMod = (m) => m.licoes.filter((l) => E.feitas[l.id]).length;
     const proxima = () => ESTUDO.find((id) => !E.feitas[id]) || ESTUDO[0];
+    const BREVE = C.emBreve || [];
     const numMod = (m) => (m.id.startsWith('m') ? m.id.slice(1) : '');
     const nomeLinha = (k) => (C.linhas[k] || '').split(' · ').pop();
     let limpeza = [];
@@ -58,7 +59,7 @@
     }
 
     function verInicio() {
-      document.title = 'Engenharia de Agentes';
+      document.title = 'Engenharia de IA';
       const feitas = ESTUDO.filter((id) => E.feitas[id]).length;
       const pct = Math.round((feitas / ESTUDO.length) * 100);
       const prox = LIC.get(proxima());
@@ -70,8 +71,9 @@
       <section class="band"><div class="larg">
         <div class="inicio-topo">
           <div>
-            <h1>Engenharia de Agentes</h1>
-            <p class="lead">Do primeiro prompt a um agente em produção. Cada conceito vem com desenho, simulador e código real. Peça por peça, você constrói o Atlas, um agente de pesquisa completo com testes, avaliações e API.</p>
+            <h1>Engenharia de IA</h1>
+            <p class="sub">Do primeiro prompt a agentes em produção</p>
+            <p class="lead">Do LLM ao agente, do protótipo à operação. Cada conceito vem com desenho, simulador e código real. Peça por peça, você constrói o Atlas, um agente de pesquisa completo com testes, avaliações e API.</p>
             <ul class="fatos"><li><b>${MODS.filter((m) => !EXTRA.has(m.linha)).length}</b> módulos</li><li><b>${ESTUDO.length}</b> lições</li><li>cerca de <b>${Math.round(minutos / 60)} h</b></li><li><b>${C.glossario.length}</b> termos explicados</li><li>para iniciantes</li></ul>
           </div>
           <div class="progresso">
@@ -81,7 +83,7 @@
           </div>
         </div>
         <div class="mapa-wrap">
-          <ul class="legenda">${linhas.map((k) => `<li data-linha="${k}"><i></i>${esc(nomeLinha(k))}</li>`).join('')}</ul>
+          <ul class="legenda">${linhas.map((k) => `<li data-linha="${k}"><i></i>${esc(nomeLinha(k))}</li>`).join('')}${BREVE.length ? '<li data-linha="embreve" class="breve"><i></i>Em breve</li>' : ''}</ul>
           <svg class="mapa" id="mapa" role="group" aria-label="Mapa do curso"></svg>
         </div>
       </div></section>
@@ -90,6 +92,7 @@
           const f = feitasMod(m);
           return `<li class="${f === m.licoes.length ? 'feito' : ''}"><a href="#${m.id}">${numMod(m)} · ${esc(m.titulo)}</a><small>${m.licoes.length} lições${f ? ` · ${f} concluída${f > 1 ? 's' : ''}` : ''}</small></li>`;
         }).join('')}</ol></div>`).join('')}
+        ${BREVE.length ? `<div class="linha breve" data-linha="embreve"><h2><i></i>Em breve</h2><ol class="paradas">${BREVE.map((b) => `<li><span class="tit">${b.num} · ${esc(b.titulo)}</span><small>${esc(b.resumo)}</small></li>`).join('')}</ol></div>` : ''}
       </div></section>
       ${lab ? `<section class="band lab-faixa" data-linha="laboratorio"><div class="larg">
         <h2>${esc(lab.titulo)}</h2>
@@ -116,7 +119,9 @@
     }
 
     function desenharMapa(svg) {
-      const mods = MODS.filter((m) => !EXTRA.has(m.linha));
+      // Estações reais (com link) seguidas das planejadas (cinzas, sem link).
+      const mods = [...MODS.filter((m) => !EXTRA.has(m.linha)),
+        ...BREVE.map((b) => ({ futuro: true, id: `breve-${b.num}`, num: b.num, curto: b.curto, titulo: b.titulo, linha: 'embreve', licoes: [] }))];
       const atual = LIC.get(proxima()).m.id;
       const draw = () => {
         const W = svg.parentElement.clientWidth;
@@ -133,6 +138,7 @@
         const x1 = W - c - lado;
         const sp = (x1 - x0) / (porFila - 1);
         const H = top + (filas - 1) * gap + (largo ? 76 : 30);
+        const traco = largo ? 10 : 8;
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
         svg.setAttribute('height', H);
         const pos = mods.map((m, i) => {
@@ -140,31 +146,46 @@
           const k = i % porFila;
           return { m, f, k, x: f % 2 ? x1 - k * sp : x0 + k * sp, y: top + f * gap };
         });
-        let caminhos = '';
-        for (let f = 0; f < filas; f++) {
-          const fila = pos.filter((p) => p.f === f);
-          const a = fila[0];
-          const b = fila.at(-1);
-          const dir = f % 2 ? -1 : 1;
-          let d = `M${f === 0 ? a.x - dir * (lado - 8) : a.x} ${a.y} L${b.x} ${b.y}`;
-          if (f < filas - 1) d += ` L${b.x + dir * c} ${b.y + c} L${b.x + dir * c} ${b.y + gap - c} L${b.x} ${b.y + gap}`;
-          else d += ` L${b.x + dir * (lado - 8)} ${b.y}`;
-          caminhos += `<path d="${d}" fill="none" stroke="var(--${COR[a.m.linha]})" stroke-width="${largo ? 10 : 8}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        // Um trecho por par de estações: a cor é a da linha de onde o trem sai; o trecho que chega
+        // a uma estação planejada é cinza e tracejado.
+        const trecho = (d, a, b) => {
+          const futuro = b && b.m.futuro;
+          return `<path d="${d}" fill="none" stroke="var(--${futuro ? 'cinza' : COR[a.m.linha]})" stroke-width="${futuro ? traco - 3 : traco}"` +
+            `${futuro ? ` stroke-dasharray="2 ${traco + 3}" opacity=".7"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+        };
+        let caminhos = trecho(`M${pos[0].x - (lado - 8)} ${pos[0].y} L${pos[0].x} ${pos[0].y}`, pos[0]);
+        for (let i = 0; i < pos.length - 1; i++) {
+          const a = pos[i];
+          const b = pos[i + 1];
+          const dir = a.f % 2 ? -1 : 1;
+          const d = a.f === b.f ? `M${a.x} ${a.y} L${b.x} ${b.y}`
+            : `M${a.x} ${a.y} L${a.x + dir * c} ${a.y + c} L${a.x + dir * c} ${b.y - c} L${b.x} ${b.y}`;
+          caminhos += trecho(d, a, b);
         }
+        const ult = pos.at(-1);
+        if (!ult.m.futuro) caminhos += trecho(`M${ult.x} ${ult.y} L${ult.x + (ult.f % 2 ? -1 : 1) * (lado - 8)} ${ult.y}`, ult);
+        const rotulo = (p) => (largo ? quebrar(p.m.curto || p.m.titulo, sp - 18).map((t, j) => `<tspan x="${p.x}" dy="${j ? 17 : 0}">${esc(t)}</tspan>`).join('') : '');
         const estacoes = pos.map((p) => {
+          const rot = rotulo(p);
+          if (p.m.futuro) {
+            return `<g class="futura" aria-label="Módulo ${p.m.num}, em breve: ${esc(p.m.titulo)}"><title>Em breve: ${esc(p.m.titulo)}</title>
+              <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="var(--bg)" stroke="var(--cinza)" stroke-width="3" stroke-dasharray="4 3"/>
+              <text class="num" x="${p.x}" y="${p.y + 4}" text-anchor="middle">${p.m.num}</text>
+              ${rot ? `<text class="rot" x="${p.x}" y="${p.y + r + 22}" text-anchor="middle">${rot}</text><text class="breve" x="${p.x}" y="${p.y + r + 22 + 17 * (rot.split('<tspan').length - 1)}" text-anchor="middle">em breve</text>` : ''}</g>`;
+          }
           const tot = p.m.licoes.length;
           const fe = feitasMod(p.m);
           const cheio = fe === tot;
           const fill = cheio ? 'var(--c)' : fe ? 'color-mix(in srgb,var(--c) 30%,var(--bg))' : 'var(--bg)';
           const aqui = p.m.id === atual;
-          const rot = largo ? quebrar(p.m.curto || p.m.titulo, sp - 18).map((t, j) => `<tspan x="${p.x}" dy="${j ? 17 : 0}">${esc(t)}</tspan>`).join('') : '';
           return `<a href="#${p.m.id}" data-linha="${p.m.linha}" aria-label="Módulo ${numMod(p.m)}: ${esc(p.m.titulo)}${cheio ? ' (concluído)' : ''}">
             ${aqui ? `<circle class="anel" cx="${p.x}" cy="${p.y}" r="${r + 7}" fill="none" style="stroke:var(--c)" stroke-width="4"/><text class="aqui" x="${p.x}" y="${p.y - r - 13}" text-anchor="middle">você está aqui</text>` : ''}
             <circle class="est" cx="${p.x}" cy="${p.y}" r="${r}" style="fill:${fill};stroke:var(--ink)" stroke-width="4.5"/>
             <text class="num" x="${p.x}" y="${p.y + 4}" text-anchor="middle" style="fill:${cheio ? 'var(--band-ink)' : 'var(--ink)'}">${numMod(p.m)}</text>
             ${rot ? `<text class="rot" x="${p.x}" y="${p.y + r + 22}" text-anchor="middle">${rot}</text>` : ''}</a>`;
         }).join('');
-        svg.innerHTML = `<title>Mapa do curso: ${mods.length} módulos em 5 linhas</title>${caminhos}${estacoes}`;
+        const reais = mods.filter((m) => !m.futuro).length;
+        svg.innerHTML = `<title>Mapa do curso: ${reais} módulos em 5 linhas${BREVE.length ? ` e ${BREVE.length} planejados` : ''}</title>${caminhos}${estacoes}`;
       };
       const ro = new ResizeObserver(draw);
       ro.observe(svg.parentElement);
@@ -173,7 +194,7 @@
     }
 
     function verModulo(m) {
-      document.title = `${m.titulo} · Engenharia de Agentes`;
+      document.title = `${m.titulo} · Engenharia de IA`;
       const prox = m.licoes.find((l) => !E.feitas[l.id]) || m.licoes[0];
       app.innerHTML = `
       <section class="band faixa" data-linha="${m.linha}"><div class="larg">
@@ -190,7 +211,7 @@
 
     function verLicao(id) {
       const { m, l, k } = LIC.get(id);
-      document.title = `${l.titulo} · Engenharia de Agentes`;
+      document.title = `${l.titulo} · Engenharia de IA`;
       E.ultima = id;
       salvar();
       const i = ORDEM.indexOf(id);
@@ -233,7 +254,7 @@
     }
 
     function verGlossario() {
-      document.title = 'Glossário · Engenharia de Agentes';
+      document.title = 'Glossário · Engenharia de IA';
       app.innerHTML = `<section class="band"><div class="larg">
         <h1>Glossário</h1>
         <p class="lead">${C.glossario.length} termos usados no curso, em linguagem simples.</p>
@@ -257,7 +278,7 @@
     }
 
     function verProjeto() {
-      document.title = 'Projeto Atlas · Engenharia de Agentes';
+      document.title = 'Projeto Atlas · Engenharia de IA';
       app.innerHTML = `<section class="band"><div class="larg">
         <h1>Projeto Atlas</h1>
         <p class="lead">Todos os arquivos do projeto que o curso constrói. Escolha um arquivo para ler o código, que você pode copiar. Os testes rodam sem chave de API e sem custo.</p>

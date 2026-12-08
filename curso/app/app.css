@@ -78,9 +78,18 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;margin:0 0 12px}
 .mapa .num{font-size:11px;font-weight:800;stroke:none}
 .mapa a:hover circle.est,.mapa a:focus circle.est{stroke-width:6}
 .mapa .aqui{font-size:13px;font-weight:800}
+.mapa .futura .rot{fill:var(--mute)}
+.mapa .futura .num{fill:var(--mute)}
+.mapa .breve{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;fill:var(--cinza)}
+.legenda .breve i{background:none;border-top:3px dashed var(--cinza);height:0;border-radius:0}
+.linha.breve h2 i{background:none;border-top:4px dashed var(--cinza);height:0;border-radius:0}
+.linha.breve .paradas::before{background:none;border-left:4px dashed color-mix(in srgb,var(--cinza) 60%,transparent);width:0}
+.linha.breve .paradas li::before{border:3px dashed var(--cinza)}
+.linha.breve .tit{font-weight:700;font-size:16px;line-height:1.3;display:block;color:var(--mute)}
+.inicio-topo .sub{font-size:clamp(18px,2.2vw,22px);font-weight:700;margin:-4px 0 12px;color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){.mapa .anel{animation:anel 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}}
 @keyframes anel{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.6);opacity:0}}
-.linhas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.linhas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 28px}
 .linha h2{font-size:19px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
 .linha h2 i{width:30px;height:8px;border-radius:4px;background:var(--c);flex:none}
 .paradas{list-style:none;margin:0;padding:0;position:relative}
@@ -94,7 +103,6 @@ h1{font-size:clamp(34px,5vw,52px);font-weight:800;margin:0 0 12px}
 .comoestudar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;border-top:1px solid var(--rule)}
 .comoestudar h3{font-size:19px;margin:0 0 6px}
 .comoestudar p{margin:0;color:var(--mute);font-size:16px}
-@media(max-width:1180px){.linhas{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:980px){.linhas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.inicio-topo{grid-template-columns:1fr}.linhas,.comoestudar{grid-template-columns:1fr}.progresso{min-width:0}}
 
@@ -188,32 +196,57 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .n-nota2026{--k:var(--ink)}
 .n-nota2026 .ico{background:var(--amar);border-color:var(--ink)}
 
-/* flow (linha de metrô) */
-.flow{margin:28px 0;padding:0}
+/* flow (linha de metrô)
+   Horizontal quando cabe; vertical (.vert) quando há muitas estações ou textos longos — o build decide.
+   O trilho tem setas discretas entre as estações; no loop, um arco de volta termina numa seta sobre a 1ª estação. */
+.flow{margin:32px 0;padding:0;position:relative}
 .flow ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:relative}
 .flow ol::before{content:"";position:absolute;left:calc(100% / var(--n,4) / 2);right:calc(100% / var(--n,4) / 2);top:11px;height:6px;border-radius:3px;background:var(--c)}
-.flow li{position:relative;padding:34px 10px 0;text-align:center;max-width:none}
-.flow .est{position:absolute;top:2px;left:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
-.flow b{display:block;font-size:16px;line-height:1.25}
-.flow li span:not(.est){display:block;color:var(--mute);font-size:14px;line-height:1.4;margin-top:4px}
-.flow.loop{padding-top:24px}
-.flow.loop ol::after{content:"";position:absolute;left:calc(100%/var(--n,4)/2);right:calc(100%/var(--n,4)/2);top:-22px;height:38px;border:6px solid var(--c);border-bottom:0;border-radius:18px 18px 0 0;opacity:.5}
-.flow figcaption{font-size:14px;color:var(--mute);text-align:center;margin-top:8px}
+.flow li{position:relative;padding:36px 12px 0;text-align:center;max-width:none;min-width:0}
+.flow .est{position:absolute;z-index:1;top:2px;left:calc(50% - 12px);width:24px;height:24px;box-sizing:border-box;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.flow li:not(:last-child)::after{content:"";position:absolute;z-index:1;right:-3px;top:10px;border:4px solid transparent;border-right:0;border-left:6px solid var(--bg)}
+.flow b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.flow li span:not(.est){display:block;color:var(--mute);font-size:13.5px;line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+.flow li code{font-size:.92em;white-space:normal;overflow-wrap:anywhere}
+.flow.loop{padding-top:34px}
+.flow.loop ol::after{content:"";position:absolute;left:calc(100%/var(--n,4)/2);right:calc(100%/var(--n,4)/2);top:-28px;height:22px;border:4px solid var(--c);border-bottom:0;border-radius:14px 14px 0 0;opacity:.45;box-sizing:border-box}
+.flow.loop::before{content:"";position:absolute;z-index:2;left:calc(100% / var(--n,4) / 2 - 5px);top:28px;border:6px solid transparent;border-bottom:0;border-top:8px solid var(--c);opacity:.7}
+.flow figcaption{font-size:13.5px;color:var(--mute);text-align:center;margin-top:12px}
 /* flow com uma cor por estação ({azul}, {verm}...): cada estação tem o seu trecho de trilho */
 .flow.cores ol::before{display:none}
 .flow.cores li::before{content:"";position:absolute;left:0;right:0;top:11px;height:6px;background:var(--k,var(--c))}
 .flow.cores li:first-child::before{left:50%;border-radius:3px 0 0 3px}
 .flow.cores li:last-child::before{right:50%;border-radius:0 3px 3px 0}
-@media(max-width:600px){
-  .flow ol{grid-auto-flow:row}
-  .flow ol::before{left:9px;right:auto;top:12px;bottom:12px;width:6px;height:auto}
-  .flow li{text-align:left;padding:0 0 18px 40px}
+/* vertical: escolhida pelo build para fluxos longos, e sempre em telas estreitas */
+.flow.vert ol{grid-auto-flow:row;grid-auto-columns:auto}
+.flow.vert ol::before,.flow.vert ol::after{display:none}
+.flow.vert li{text-align:left;padding:0 0 20px 42px}
+.flow.vert li:last-child{padding-bottom:0}
+.flow.vert .est{left:0;top:0}
+.flow.vert li::before,.flow.vert li:first-child::before{content:"";position:absolute;left:9px;right:auto;top:12px;bottom:-12px;width:6px;height:auto;border-radius:0;background:var(--k,var(--c))}
+.flow.vert li:last-child::before{display:none}
+.flow.vert li:not(:last-child)::after{left:8px;right:auto;top:auto;bottom:-4px;border:4px solid transparent;border-bottom:0;border-top:6px solid var(--bg)}
+.flow.vert b{font-size:16px}
+.flow.vert li span:not(.est){max-width:60ch}
+.flow.loop.vert figcaption{position:relative;text-align:left;margin-top:14px;padding-left:42px;min-height:24px;display:flex;align-items:center}
+.flow.loop.vert figcaption::before{content:"↺";position:absolute;left:0;top:0;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:3px dashed var(--c);display:grid;place-items:center;font-size:14px;font-weight:800;line-height:1;color:var(--c)}
+.flow.loop.vert {padding-top:0}
+.flow.loop.vert::before{display:none}
+@media(max-width:640px){
+  .flow ol{grid-auto-flow:row;grid-auto-columns:auto}
+  .flow ol::before,.flow ol::after{display:none}
+  .flow li{text-align:left;padding:0 0 20px 42px}
+  .flow li:last-child{padding-bottom:0}
   .flow .est{left:0;top:0}
-  /* na vertical, cada cor desce da sua estação ao lado da sua descrição; a última termina no fim do texto */
-  .flow.cores li::before,.flow.cores li:first-child::before,.flow.cores li:last-child::before{left:9px;right:auto;top:12px;bottom:0;width:6px;height:auto;border-radius:0}
-  .flow.cores li:last-child::before{bottom:18px;border-radius:0 0 3px 3px}
-  .flow.loop{padding-top:0}
-  .flow.loop ol::after{display:none}
+  .flow li::before,.flow li:first-child::before{content:"";position:absolute;left:9px;right:auto;top:12px;bottom:-12px;width:6px;height:auto;border-radius:0;background:var(--k,var(--c))}
+  .flow li:last-child::before{display:none}
+  .flow li:not(:last-child)::after{left:8px;right:auto;top:auto;bottom:-4px;border:4px solid transparent;border-bottom:0;border-top:6px solid var(--bg)}
+  .flow b{font-size:16px}
+  .flow li span:not(.est){max-width:60ch}
+  .flow.loop figcaption{position:relative;text-align:left;margin-top:14px;padding-left:42px;min-height:24px;display:flex;align-items:center}
+  .flow.loop figcaption::before{content:"↺";position:absolute;left:0;top:0;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:3px dashed var(--c);display:grid;place-items:center;font-size:14px;font-weight:800;line-height:1;color:var(--c)}
+  .flow.loop {padding-top:0}
+  .flow.loop::before{display:none}
 }
 
 /* passos */

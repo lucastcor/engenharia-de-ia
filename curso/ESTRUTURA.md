@@ -1,4 +1,6 @@
-# Engenharia de Agentes — estrutura do curso
+# Engenharia de IA — estrutura do curso
+
+> O curso se chamava "Engenharia de Agentes" até a versão 1.1. O nome mudou porque o conteúdo cobre a engenharia de aplicações com LLMs de forma ampla, com os agentes como fio condutor. Os módulos planejados ficam em `conteudo/em-breve.md` e aparecem no mapa como estações cinzas.
 
 > Versão 1.1 · dezembro de 2026 · público: quem nunca construiu um agente.
 > Objetivo final: sair capaz de construir, avaliar, colocar em produção e **operar** uma aplicação com LLMs e agentes, do zero.

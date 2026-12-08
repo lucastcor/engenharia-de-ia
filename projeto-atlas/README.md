@@ -1,6 +1,6 @@
 # Atlas: agente de pesquisa do Café Aurora
 
-O Atlas é o projeto de referência do curso **Engenharia de Agentes**. É um agente completo em Python e responde perguntas sobre uma rede fictícia de cafeterias. Para isso ele:
+O Atlas é o projeto de referência do curso **Engenharia de IA**. É um agente completo em Python e responde perguntas sobre uma rede fictícia de cafeterias. Para isso ele:
 
 - consulta documentos internos (busca BM25) e faz SQL nas vendas;
 - calcula com precisão;

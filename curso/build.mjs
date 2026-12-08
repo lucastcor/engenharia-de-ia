@@ -417,8 +417,12 @@ function especial(tipo, arg, corpo, ctx) {
     });
     const cores = itens.some(([, , c]) => c);
     const loop = /^loop\b/.test(arg || '');
+    // Vertical quando a linha horizontal ficaria apertada: muitas estações, textos longos ou palavras compridas.
+    const maxDesc = Math.max(...itens.map(([, d]) => d.replace(/`|\[\[|\]\]/g, '').length));
+    const maxPalavra = Math.max(...itens.flatMap(([n, d]) => (n + ' ' + d).replace(/`/g, '').split(/\s+/).map((p) => p.length)));
+    const vert = itens.length >= 6 || (itens.length === 5 && maxDesc > 48) || (itens.length === 4 && maxDesc > 72) || maxPalavra > 18;
     const leg = loop ? (arg.slice(4).trim() || 'repete até o modelo responder sem pedir ferramenta') : '';
-    return `<figure class="flow${loop ? ' loop' : ''}${cores ? ' cores' : ''}" style="--n:${itens.length}"><ol>${itens.map(([n, d, c]) =>
+    return `<figure class="flow${loop ? ' loop' : ''}${cores ? ' cores' : ''}${vert ? ' vert' : ''}" style="--n:${itens.length}"><ol>${itens.map(([n, d, c]) =>
       `<li${c ? ` style="--k:var(--${c})"` : ''}><span class="est" aria-hidden="true"></span><b>${inline(n, ctx)}</b>${d ? `<span>${inline(d, ctx)}</span>` : ''}</li>`).join('')}</ol>` +
       `${loop ? `<figcaption>${inline(leg, ctx)}</figcaption>` : ''}</figure>`;
   }
@@ -533,6 +537,7 @@ function frontMatter(txt, onde) {
 const LINHAS = { fundamentos: 'Linha Azul · Fundamentos', padroes: 'Linha Vermelha · Padrões agênticos',
   engenharia: 'Linha Amarela · Engenharia do agente', producao: 'Linha Verde · Produção',
   operacoes: 'Linha Laranja · Operações: MLOps, RAGOps e AgentOps',
+  embreve: 'Em breve',
   laboratorio: 'Laboratório · Cadernos Jupyter', apendice: 'Apêndices' };
 
 function lerModulo(arquivo) {
@@ -583,11 +588,18 @@ if (erros.length) {
 }
 
 fs.mkdirSync(DIST, { recursive: true });
-const dados = { gerado: new Date().toISOString().slice(0, 10), linhas: LINHAS, modulos, glossario, projeto };
+// Módulos planejados (estações cinzas do mapa): "número | curto | título | resumo", uma por linha
+const emBreve = fs.existsSync(path.join(CONTEUDO, 'em-breve.md'))
+  ? fs.readFileSync(path.join(CONTEUDO, 'em-breve.md'), 'utf8').split('\n').filter((l) => /^\d+\s*\|/.test(l)).map((l) => {
+    const [num, curto, titulo, resumo] = l.split('|').map((s) => s.trim());
+    return { num, curto, titulo, resumo };
+  })
+  : [];
+const dados = { gerado: new Date().toISOString().slice(0, 10), linhas: LINHAS, modulos, glossario, projeto, emBreve };
 fs.writeFileSync(path.join(DIST, 'content.js'), `window.CURSO=${JSON.stringify(dados)};\n`);
 // script Python que recria a pasta do projeto (carregado só quando a pessoa pede)
 const json = JSON.stringify(brutos).replace(/"""/g, '\\u0022""');
-const script = `"""Cria a pasta projeto-atlas/ com todos os arquivos do curso Engenharia de Agentes.
+const script = `"""Cria a pasta projeto-atlas/ com todos os arquivos do curso Engenharia de IA.
 
 Uso: salve este texto como criar_projeto.py e rode:  uv run python criar_projeto.py
 """

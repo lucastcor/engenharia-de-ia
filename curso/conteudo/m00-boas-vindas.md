@@ -13,7 +13,7 @@ objetivos:
 
 @@ licao bem-vindo | Bem-vindo: o que você vai construir | 10 min
 
-Este curso ensina, do zero, a construir aplicações com [[LLM|modelos de linguagem]] e [[agente|agentes de IA]] em um nível profissional. Você não precisa saber nada sobre IA. Precisa só de curiosidade e de disposição para digitar alguns comandos.
+Este é um curso de engenharia de IA: ele ensina, do zero, a construir aplicações com [[LLM|modelos de linguagem]] em nível profissional, com os [[agente|agentes de IA]] como fio condutor, do primeiro prompt ao agente em produção. Você não precisa saber nada sobre IA. Precisa só de curiosidade e de disposição para digitar alguns comandos.
 
 No fim, você será capaz de:
 
