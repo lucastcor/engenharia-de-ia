@@ -1,0 +1,32 @@
+# Testes em todo pull request; avaliações (que gastam tokens) só se os testes passarem.
+name: avaliacoes
+on:
+  pull_request:
+    paths: ["src/atlas/**", "evals/**"]   # só quando o agente ou os evals mudam
+  schedule:
+    - cron: "0 6 * * *"                   # todo dia às 6h (UTC)
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-extras
+      - run: uv run pytest -q
+
+  evals:
+    needs: testes                          # só gasta tokens se os testes passarem
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --all-extras
+      - run: uv run python evals/rodar_avaliacoes.py --k 3 --juiz --minimo 0.9
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()                       # guarda o relatório mesmo se falhar
+        with:
+          name: resultados-evals
+          path: evals/resultados/

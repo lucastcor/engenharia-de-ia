@@ -1,0 +1,33 @@
+# Mini-projeto de MLOps do curso: previsão de demanda do Café Aurora.
+# É um projeto à parte do Atlas, com as próprias dependências (bibliotecas de ML são pesadas).
+# Use de dentro desta pasta:  cd mlops && uv sync && uv run pytest -q
+[project]
+name = "demanda-cafe-aurora"
+version = "0.1.0"
+description = "Previsão de demanda diária por loja: dados, treino, registro, testes, drift e treino contínuo"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "pandas>=2.2,<3",       # tabelas de dados (o Evidently ainda não funciona com o pandas 3)
+    "scikit-learn>=1.5",    # o modelo
+    "mlflow>=3.18",         # experimentos e registro de modelos
+    "fairlearn>=0.12",      # métricas por grupo
+    "fastapi>=0.115",       # API de previsão
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+extras = [
+    "shap>=0.46",           # explicação de cada previsão
+    "prefect>=3.0",         # pipeline de treino contínuo
+    "evidently>=0.7",       # relatório de drift
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.uv]
+package = false             # são scripts, não um pacote instalável
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

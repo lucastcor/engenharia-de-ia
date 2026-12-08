@@ -1,0 +1,14 @@
+# Gerado por "node curso/build.mjs" (o GitHub Actions gera e publica a cada push)
+curso/dist/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Segredos e dados locais
+.env
+.DS_Store

@@ -1,0 +1,16 @@
+{"pergunta": "Qual é a política de reembolso?", "esperado": "politicas > Reembolso"}
+{"pergunta": "Quantos pontos preciso para ganhar um espresso grátis?", "esperado": "politicas > Programa de fidelidade Aurora+"}
+{"pergunta": "Que horas a loja abre no domingo?", "esperado": "politicas > Horário de funcionamento"}
+{"pergunta": "Posso usar notebook no balcão?", "esperado": "politicas > Wi-Fi e permanência"}
+{"pergunta": "Quanto custa o cold brew?", "esperado": "cardapio > Bebidas geladas"}
+{"pergunta": "O pão de queijo tem glúten?", "esperado": "cardapio > Comidas"}
+{"pergunta": "Tenho alergia a castanhas, o que devo fazer?", "esperado": "cardapio > Alergênicos"}
+{"pergunta": "Quem é o gerente da Loja Jardins?", "esperado": "lojas > Loja Jardins"}
+{"pergunta": "Qual a meta de faturamento da Loja Praia?", "esperado": "lojas > Loja Praia"}
+{"pergunta": "Quem fornece o leite de aveia?", "esperado": "fornecedores > Laticínios"}
+{"pergunta": "O que fazer se a entrega do café atrasar?", "esperado": "fornecedores > Café"}
+{"pergunta": "Em que dias chega a massa congelada dos croissants?", "esperado": "fornecedores > Padaria"}
+{"pergunta": "Como funciona o reembolso de valores altos?", "esperado": "politicas > Reembolso"}
+{"pergunta": "Qual é a política de devolução do dinheiro?", "esperado": "politicas > Reembolso"}
+{"pergunta": "Posso ser reembolsado?", "esperado": "politicas > Reembolso"}
+{"pergunta": "Quais são os alérgenos?", "esperado": "cardapio > Alergênicos"}

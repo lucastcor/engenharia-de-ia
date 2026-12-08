@@ -1,0 +1,13 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+traces/
+saidas/
+evals/traces/
+evals/resultados/
+data/memoria.json
+data/memoria.json.*.tmp
+exemplos/sandbox/
+.ipynb_checkpoints/

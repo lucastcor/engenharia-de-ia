@@ -1,0 +1,19 @@
+# Testes offline do Atlas (sem chave de API, sem custo) a cada push e pull request.
+name: Testes
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: projeto-atlas
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --all-extras --locked
+      - run: uv run pytest -q
+      - run: uv run python evals/avaliar_busca.py --busca hibrida --minimo 0.9   # portão da busca: offline

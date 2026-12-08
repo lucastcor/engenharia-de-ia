@@ -1,0 +1,38 @@
+# Gera o site do curso e publica no GitHub Pages a cada push na branch main.
+name: Publicar o curso
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:          # permite publicar à mão, pela aba Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  gerar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node curso/build.mjs          # sem dependências: falha se houver link, termo ou arquivo quebrado
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: curso/dist
+
+  publicar:
+    needs: gerar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v5
